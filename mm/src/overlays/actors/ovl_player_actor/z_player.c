@@ -11348,6 +11348,7 @@ void Player_Init(Actor* thisx, PlayState* play) {
     }
 
     this->ageProperties = &sPlayerAgeProperties[this->transformation];
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_AGE_PROPERTIES, true, this);
 
     this->itemAction = PLAYER_IA_NONE;
     this->heldItemAction = PLAYER_IA_NONE;

@@ -1,0 +1,109 @@
+#include <libultraship/bridge/resourcebridge.h>
+#include "2s2h/GameInteractor/GameInteractor.h"
+#include "2s2h/ShipInit.hpp"
+
+extern "C" {
+#include "variables.h"
+#include "objects/object_link_child/object_link_child.h"
+extern PlayerAgeProperties sPlayerAgeProperties[PLAYER_FORM_MAX];
+}
+
+// Makes human Link play like the adult Link model from Ocarina of Time when that model is installed as a mod
+// (`mods/kg_adult_link*.o2r`). Nothing changes without it.
+//
+// Fierce Deity is already OoT's adult Link drawn 1.5 times bigger: his ledge heights, leg lengths, voice and
+// footsteps all come from adult Link. Adult Link uses the same values, shrunk back to normal size.
+
+// Only present in the adult Link model mod
+#define ADULT_MODEL_MARKER "objects/kg_adult_link/gLinkAdultSkel"
+
+// The Master Sword's reach in OoT
+#define MASTER_SWORD_LENGTH 4000.0f
+// Adult Link's run speed in OoT (MM's human Link uses 550)
+#define ADULT_RUN_SPEED_LIMIT 600
+
+static bool IsAdultLinkModel() {
+    return ResourceGetIsCustomByName(gLinkHumanSkel) && ResourceGetIsCustomByName(ADULT_MODEL_MARKER);
+}
+
+static bool IsAdultLink(Player* player) {
+    return (player->actor.id == ACTOR_PLAYER) && (player->transformation == PLAYER_FORM_HUMAN) && IsAdultLinkModel();
+}
+
+static PlayerAgeProperties* GetAdultAgeProperties() {
+    static PlayerAgeProperties sAdult;
+    static bool sBuilt = false;
+
+    if (!sBuilt) {
+        sBuilt = true;
+        sAdult = sPlayerAgeProperties[PLAYER_FORM_FIERCE_DEITY];
+
+        const f32 shrink = 1.0f / 1.5f;
+        sAdult.ceilingCheckHeight *= shrink;
+        sAdult.unk_08 *= shrink; // how far the animations move Link's body
+        sAdult.unk_0C *= shrink;
+        sAdult.unk_10 *= shrink;
+        sAdult.unk_14 *= shrink;
+        sAdult.unk_18 *= shrink;
+        sAdult.unk_1C *= shrink;
+        sAdult.unk_20 *= shrink;
+        sAdult.unk_24 *= shrink;
+        sAdult.unk_28 *= shrink;
+        sAdult.unk_2C *= shrink;
+        sAdult.unk_30 *= shrink;
+        sAdult.wallCheckRadius *= shrink;
+        sAdult.unk_3C *= shrink;
+        sAdult.unk_40 *= shrink;
+        sAdult.unk_98 *= shrink;
+        sAdult.unk_9C *= shrink;
+        // shadowScale and unk_34 are the same for Fierce Deity and adult Link
+    }
+
+    return &sAdult;
+}
+
+void RegisterAdultLink() {
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_AGE_PROPERTIES, {
+        Player* player = va_arg(args, Player*);
+
+        if (IsAdultLink(player)) {
+            player->ageProperties = GetAdultAgeProperties();
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_LEG_FORM, {
+        Player* player = va_arg(args, Player*);
+        PlayerTransformation* form = va_arg(args, PlayerTransformation*);
+
+        // Fierce Deity's legs are adult Link's legs
+        if (IsAdultLink(player)) {
+            *form = PLAYER_FORM_FIERCE_DEITY;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT, {
+        Player* player = va_arg(args, Player*);
+        PlayerBoots boots = (PlayerBoots)va_arg(args, int);
+        s16* speedLimit = va_arg(args, s16*);
+
+        if (IsAdultLink(player) && (boots == PLAYER_BOOTS_HYLIAN)) {
+            *speedLimit = ADULT_RUN_SPEED_LIMIT;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_MELEE_WEAPON_LENGTH, {
+        Player* player = va_arg(args, Player*);
+        f32* length = va_arg(args, f32*);
+
+        // Every one-handed sword is drawn as the Master Sword, so it reaches as far as the Master Sword does
+        if (IsAdultLink(player)) {
+            PlayerMeleeWeapon weapon = Player_GetMeleeWeaponHeld(player);
+            if ((weapon == PLAYER_MELEEWEAPON_SWORD_KOKIRI) || (weapon == PLAYER_MELEEWEAPON_SWORD_RAZOR) ||
+                (weapon == PLAYER_MELEEWEAPON_SWORD_GILDED)) {
+                *length = MASTER_SWORD_LENGTH;
+            }
+        }
+    });
+}
+
+static RegisterShipInitFunc initFunc(RegisterAdultLink, {});

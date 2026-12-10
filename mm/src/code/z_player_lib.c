@@ -636,6 +636,7 @@ void func_80123140(PlayState* play, Player* player) {
     REG(39) = bootRegs[8];
     R_DECELERATE_RATE = bootRegs[9];
     R_RUN_SPEED_LIMIT = bootRegs[10];
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT, true, player, currentBoots, &R_RUN_SPEED_LIMIT);
     REG(68) = bootRegs[11]; // gravity
     REG(69) = bootRegs[12];
     IREG(66) = bootRegs[13];
@@ -2175,14 +2176,17 @@ void Player_AdjustSingleLeg(PlayState* play, Player* player, SkelAnime* skelAnim
         return;
     }
 
-    sp74 = D_801C0910[player->transformation];
-    sp70 = D_801C0924[player->transformation];
-    sp7C = D_801C0938[player->transformation] - player->unk_AB8;
+    PlayerTransformation legForm = player->transformation;
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_LEG_FORM, true, player, &legForm);
+
+    sp74 = D_801C0910[legForm];
+    sp70 = D_801C0924[legForm];
+    sp7C = D_801C0938[legForm] - player->unk_AB8;
     Matrix_Push();
     Matrix_TranslateRotateZYX(pos, rot);
     Matrix_MultZero(&sp90);
-    Matrix_TranslateRotateZYX(&D_801C08C0[player->transformation], &skelAnime->jointTable[shinLimbIndex]);
-    Matrix_Translate(D_801C08FC[player->transformation], 0.0f, 0.0f, MTXMODE_APPLY);
+    Matrix_TranslateRotateZYX(&D_801C08C0[legForm], &skelAnime->jointTable[shinLimbIndex]);
+    Matrix_Translate(D_801C08FC[legForm], 0.0f, 0.0f, MTXMODE_APPLY);
     Matrix_MultZero(&sp84);
     Matrix_MultVecY(-300.0f, &footprintPos);
     Matrix_Pop();
@@ -3873,6 +3877,7 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                         D_801C0994->x = player->unk_B0C * 5000.0f;
                     } else {
                         D_801C0994->x = sMeleeWeaponLengths[Player_GetMeleeWeaponHeld(player)];
+                        GameInteractor_Should(VB_OVERRIDE_MELEE_WEAPON_LENGTH, true, player, &D_801C0994->x);
                     }
                     func_80126B8C(play, player);
                 }

@@ -1711,12 +1711,26 @@ typedef enum {
     VB_OVERRIDE_CHAR02_LIMB,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod change the length of the held sword's hitbox (`*length`).
+    // #### `args`
+    // - `*Player`
+    // - `*f32` (length)
+    VB_OVERRIDE_MELEE_WEAPON_LENGTH,
+
+    // #### `result`
     // ```c
     // false
     // ```
     // #### `args`
     // - `*OcarinaStaff` (the currently playing staff; state can be overridden to force a song)
     VB_OVERRIDE_OCARINA_STAFF_STATE,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace `player->ageProperties` (size, ledge heights, voice...)
+    // right after it is set for the player's current form.
+    // #### `args`
+    // - `*Player`
+    VB_OVERRIDE_PLAYER_AGE_PROPERTIES,
 
     // #### `result`
     // ```c
@@ -1731,6 +1745,23 @@ typedef enum {
     // - `*Vec3f` (pos)
     // - `*Vec3s` (rot)
     VB_OVERRIDE_PLAYER_HAT_DL,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's leg lengths are used to plant Link's feet on
+    // slopes (`*form`).
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_LEG_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod change the run speed limit set by the player's boots
+    // (`*speedLimit`, in hundredths). Indoor rooms still lower it to 500 afterwards.
+    // #### `args`
+    // - `*Player`
+    // - `PlayerBoots` (the boots in use)
+    // - `*s16` (speedLimit)
+    VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT,
 
     // #### `result`
     // ```c
