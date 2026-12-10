@@ -1,11 +1,15 @@
 #include <libultraship/bridge/resourcebridge.h>
 #include "2s2h/GameInteractor/GameInteractor.h"
 #include "2s2h/ShipInit.hpp"
+#include "2s2h/Enhancements/FrameInterpolation/FrameInterpolation.h"
 
 extern "C" {
+#include "macros.h"
+#include "functions.h"
 #include "variables.h"
 #include "objects/object_link_child/object_link_child.h"
 extern PlayerAgeProperties sPlayerAgeProperties[PLAYER_FORM_MAX];
+extern Color_RGB8 sPlayerBottleColors[PLAYER_BOTTLE_MAX];
 }
 
 // Makes human Link play like the adult Link model from Ocarina of Time when that model is installed as a mod
@@ -21,6 +25,16 @@ extern PlayerAgeProperties sPlayerAgeProperties[PLAYER_FORM_MAX];
 #define MASTER_SWORD_LENGTH 4000.0f
 // Adult Link's run speed in OoT (MM's human Link uses 550)
 #define ADULT_RUN_SPEED_LIMIT 600
+
+// OoT adult Link's own models, from the mod
+#define ADULT_DL(name) static const char name[] = "__OTR__objects/kg_adult_link/" #name
+ADULT_DL(gLinkAdultLeftArmOutNearDL);
+ADULT_DL(gLinkAdultRightArmOutNearDL);
+ADULT_DL(gLinkAdultRightHandOutNearDL);
+ADULT_DL(gLinkAdultRightShoulderNearDL);
+ADULT_DL(gLinkAdultRightHandHoldingBowFirstPersonDL);
+ADULT_DL(gLinkAdultRightHandHoldingHookshotFarDL);
+ADULT_DL(gLinkAdultBottleDL);
 
 static bool IsAdultLinkModel() {
     return ResourceGetIsCustomByName(gLinkHumanSkel) && ResourceGetIsCustomByName(ADULT_MODEL_MARKER);
@@ -109,6 +123,68 @@ void RegisterAdultLink() {
         if (IsAdultLink(player) && (boots == PLAYER_BOOTS_HYLIAN)) {
             *speedLimit = ADULT_RUN_SPEED_LIMIT;
         }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL, {
+        Player* player = va_arg(args, Player*);
+        s32 limbIndex = va_arg(args, s32);
+        Gfx** dList = va_arg(args, Gfx**);
+
+        if (!IsAdultLink(player)) {
+            return;
+        }
+
+        // The arms OoT draws for adult Link while aiming the bow or hookshot. OoT's names for the arms are swapped
+        // compared to the limbs they are drawn on.
+        switch (limbIndex) {
+            case PLAYER_LIMB_LEFT_FOREARM:
+                *dList = (Gfx*)gLinkAdultRightArmOutNearDL;
+                break;
+            case PLAYER_LIMB_LEFT_HAND:
+                *dList = (Gfx*)gLinkAdultRightHandOutNearDL;
+                break;
+            case PLAYER_LIMB_RIGHT_SHOULDER:
+                *dList = (Gfx*)gLinkAdultRightShoulderNearDL;
+                break;
+            case PLAYER_LIMB_RIGHT_FOREARM:
+                *dList = (Gfx*)gLinkAdultLeftArmOutNearDL;
+                break;
+            case PLAYER_LIMB_RIGHT_HAND:
+                *dList = Player_IsHoldingHookshot(player) ? (Gfx*)gLinkAdultRightHandHoldingHookshotFarDL
+                                                          : (Gfx*)gLinkAdultRightHandHoldingBowFirstPersonDL;
+                break;
+            default:
+                break;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_PLAY_CHILD_CHEST_OPEN_SFX, {
+        Player* player = va_arg(args, Player*);
+
+        // Adult Link opens big chests with OoT's adult animation, which has no hop up to the chest
+        if (IsAdultLink(player)) {
+            *should = false;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_DRAW_PLAYER_HELD_BOTTLE, {
+        Player* player = va_arg(args, Player*);
+        PlayState* play = va_arg(args, PlayState*);
+        PlayerBottle bottle = (PlayerBottle)va_arg(args, int);
+
+        if (!IsAdultLink(player)) {
+            return;
+        }
+
+        // OoT's adult bottle is one model, tinted by the color of what is inside
+        Color_RGB8* color = &sPlayerBottleColors[bottle];
+
+        OPEN_DISPS(play->state.gfxCtx);
+        gDPSetEnvColor(POLY_XLU_DISP++, color->r, color->g, color->b, 0);
+        gSPDisplayList(POLY_XLU_DISP++, (Gfx*)gLinkAdultBottleDL);
+        CLOSE_DISPS(play->state.gfxCtx);
+
+        *should = false;
     });
 
     REGISTER_VB_SHOULD(VB_OVERRIDE_MELEE_WEAPON_LENGTH, {

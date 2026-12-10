@@ -2767,6 +2767,10 @@ s32 Player_OverrideLimbDrawGameplayFirstPerson(PlayState* play, s32 limbIndex, G
         } else {
             *dList = NULL;
         }
+
+        if (player->unk_AA5 == PLAYER_UNKAA5_3) {
+            GameInteractor_Should(VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL, true, player, limbIndex, dList);
+        }
     }
 
     return false;
@@ -3764,14 +3768,17 @@ s32 func_80128640(PlayState* play, Player* player, Gfx* dlist) {
         // Note this does not check for PLAYER_BOTTLE_NONE, which would produce an OoB access on sPlayerBottleColors.
         // Under normal circunstances it should not be a problem because of the previous
         // `player->leftHandType == PLAYER_MODELTYPE_LH_BOTTLE` check
-        if (bottle != PLAYER_BOTTLE_EMPTY) {
-            Color_RGB8* bottleColor = &sPlayerBottleColors[bottle];
+        // 2S2H [Enhancement] Lets a mod draw another bottle in Link's hand
+        if (GameInteractor_Should(VB_DRAW_PLAYER_HELD_BOTTLE, true, player, play, bottle)) {
+            if (bottle != PLAYER_BOTTLE_EMPTY) {
+                Color_RGB8* bottleColor = &sPlayerBottleColors[bottle];
 
-            gDPSetEnvColor(POLY_XLU_DISP++, bottleColor->r, bottleColor->g, bottleColor->b, 0);
-            gSPDisplayList(POLY_XLU_DISP++, gBottleContentsDL);
+                gDPSetEnvColor(POLY_XLU_DISP++, bottleColor->r, bottleColor->g, bottleColor->b, 0);
+                gSPDisplayList(POLY_XLU_DISP++, gBottleContentsDL);
+            }
+
+            gSPDisplayList(POLY_XLU_DISP++, gBottleGlassDL);
         }
-
-        gSPDisplayList(POLY_XLU_DISP++, gBottleGlassDL);
 
         Matrix_Pop();
 

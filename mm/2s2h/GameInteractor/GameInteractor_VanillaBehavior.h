@@ -630,6 +630,18 @@ typedef enum {
     // ```c
     // true
     // ```
+    // Whether the vanilla bottle (glass and contents) is drawn in human Link's hand. The matrix of the bottle is loaded
+    // on POLY_XLU_DISP already.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    // - `PlayerBottle` (bottle)
+    VB_DRAW_PLAYER_HELD_BOTTLE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
     // #### `args`
     // - `*EnSlime`
     VB_DRAW_SLIME_BODY_ITEM,
@@ -1741,6 +1753,15 @@ typedef enum {
     VB_OVERRIDE_PLAYER_DOOR_FORM,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod replace the display list of a limb drawn while aiming in first
+    // person (`*dList`, NULL hides the limb).
+    // #### `args`
+    // - `*Player`
+    // - `s32` (limbIndex)
+    // - `**Gfx` (dList)
+    VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL,
+
+    // #### `result`
     // ```c
     // true
     // ```
@@ -1920,6 +1941,15 @@ typedef enum {
     // - `ItemId`
     // - `PlayerItemAction`
     VB_PLAY_BOTTLE_CATCH_TEXT,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether human Link plays the sounds of hopping up to a big chest and back down while opening it.
+    // #### `args`
+    // - `*Player`
+    VB_PLAY_CHILD_CHEST_OPEN_SFX,
 
     // !Play_InCsMode(play) && (play->roomCtx.curRoom.num == 2)
     // ```

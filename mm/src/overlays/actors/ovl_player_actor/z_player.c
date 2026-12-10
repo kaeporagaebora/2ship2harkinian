@@ -18057,7 +18057,9 @@ void Player_Action_65(Player* this, PlayState* play) {
             }
         }
     } else if (this->av2.actionVar2 == 0) {
-        if (this->transformation == PLAYER_FORM_HUMAN) {
+        // 2S2H [Enhancement] Lets a mod skip the sounds of child Link hopping into the chest
+        if ((this->transformation == PLAYER_FORM_HUMAN) &&
+            GameInteractor_Should(VB_PLAY_CHILD_CHEST_OPEN_SFX, true, this)) {
             Player_PlayAnimSfx(this, D_8085D73C);
         } else if (this->transformation == PLAYER_FORM_DEKU) {
             Player_PlayAnimSfx(this, D_8085D74C);
