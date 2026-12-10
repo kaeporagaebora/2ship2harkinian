@@ -352,6 +352,15 @@ typedef enum {
 
     // #### `result`
     // ```c
+    // (Player_CheckForIdleAnim(this) == IDLE_ANIM_NONE) || (this->speedXZ != 0.0f) [|| ANIM_FLAG_ENABLE_MOVEMENT]
+    // ```
+    // Whether the upper body animation only overrides the upper body limbs (true) or the whole body (false).
+    // #### `args`
+    // - `*Player`
+    VB_COPY_UPPER_BODY_LIMBS_ONLY,
+
+    // #### `result`
+    // ```c
     // (bean->unk_1E4 == 2) || (bean->unk_1E4 == 1)
     // ```
     // #### `args`
@@ -621,6 +630,18 @@ typedef enum {
     // ```c
     // true
     // ```
+    // Whether the vanilla bottle (glass and contents) is drawn in human Link's hand. The matrix of the bottle is loaded
+    // on POLY_XLU_DISP already.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    // - `PlayerBottle` (bottle)
+    VB_DRAW_PLAYER_HELD_BOTTLE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
     // #### `args`
     // - `*EnSlime`
     VB_DRAW_SLIME_BODY_ITEM,
@@ -805,6 +826,27 @@ typedef enum {
     // - `*EnGs`
     // - `*PlayState`
     VB_EN_GS_FINISH_OCARINA_ON_RESET,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether a horse freezes (stops moving at once) when its rider gets off.
+    // #### `args`
+    // - `*EnHorse`
+    // - `*PlayState`
+    VB_FREEZE_HORSE_WHEN_RIDER_LEAVES,
+
+    // #### `result`
+    // ```c
+    // false
+    // ```
+    // Whether a horse without a rider that has just finished braking should freeze, like a horse that was dismounted
+    // does, rather than stay in its "ridden and standing" state.
+    // #### `args`
+    // - `*EnHorse`
+    // - `*PlayState`
+    VB_FREEZE_UNRIDDEN_HORSE_AFTER_BRAKING,
 
     // #### `result`
     // ```c
@@ -1681,12 +1723,91 @@ typedef enum {
     VB_OVERRIDE_CHAR02_LIMB,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod change the length of the held sword's hitbox (`*length`).
+    // #### `args`
+    // - `*Player`
+    // - `*f32` (length)
+    VB_OVERRIDE_MELEE_WEAPON_LENGTH,
+
+    // #### `result`
     // ```c
     // false
     // ```
     // #### `args`
     // - `*OcarinaStaff` (the currently playing staff; state can be overridden to force a song)
     VB_OVERRIDE_OCARINA_STAFF_STATE,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace `player->ageProperties` (size, ledge heights, voice...)
+    // right after it is set for the player's current form.
+    // #### `args`
+    // - `*Player`
+    VB_OVERRIDE_PLAYER_AGE_PROPERTIES,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace the bowstring human Link draws (`*dList`) and where it is
+    // anchored on the bow, in the right hand's space (`*pos`). The string stretches from there to the left hand.
+    // #### `args`
+    // - `*Player`
+    // - `**Gfx` (dList)
+    // - `*Vec3f` (pos)
+    VB_OVERRIDE_PLAYER_BOW_STRING,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's animations are used to open a door with a
+    // handle (`*form`), for both the player and the door.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_DOOR_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace the display list of a limb drawn while aiming in first
+    // person (`*dList`, NULL hides the limb).
+    // #### `args`
+    // - `*Player`
+    // - `s32` (limbIndex)
+    // - `**Gfx` (dList)
+    VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // The result is ignored, the hook lets a mod replace the display list of Link's hat (`*dList`).
+    // The matrix of the hat limb is not applied yet at this point, `pos` and `rot` are its joint transform.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    // - `*Gfx*` (the display list of the limb)
+    // - `*Vec3f` (pos)
+    // - `*Vec3s` (rot)
+    VB_OVERRIDE_PLAYER_HAT_DL,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's height is used for the player (`*form`), by
+    // `Player_GetHeight` and the camera.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_HEIGHT_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's leg lengths are used to plant Link's feet on
+    // slopes (`*form`).
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_LEG_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod change the run speed limit set by the player's boots
+    // (`*speedLimit`, in hundredths). Indoor rooms still lower it to 500 afterwards.
+    // #### `args`
+    // - `*Player`
+    // - `PlayerBoots` (the boots in use)
+    // - `*s16` (speedLimit)
+    VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT,
 
     // #### `result`
     // ```c
@@ -1829,6 +1950,15 @@ typedef enum {
     // - `ItemId`
     // - `PlayerItemAction`
     VB_PLAY_BOTTLE_CATCH_TEXT,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether human Link plays the sounds of hopping up to a big chest and back down while opening it.
+    // #### `args`
+    // - `*Player`
+    VB_PLAY_CHILD_CHEST_OPEN_SFX,
 
     // !Play_InCsMode(play) && (play->roomCtx.curRoom.num == 2)
     // ```
@@ -2034,6 +2164,15 @@ typedef enum {
     // ```c
     // true
     // ```
+    // Whether item buttons are processed this frame (using or swapping items, including the B button sword).
+    // #### `args`
+    // - `*Player`
+    VB_PROCESS_ITEM_BUTTONS,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
     // #### `args`
     // - `*ObjOshihiki`
     VB_PUSH_BLOCK_SET_SPEED,
@@ -2190,6 +2329,17 @@ typedef enum {
     // #### `args`
     // - `*EnElforg`
     VB_SET_DRAW_FOR_SAVED_STRAY_FAIRY,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // The result is ignored, the hook only modifies the speed.
+    // #### `args`
+    // - `*Player`
+    // - `s8` (the item action being changed to, `PLAYER_IA_NONE` when putting an item away)
+    // - `*f32` (the animation speed of the change, negative when putting an item away)
+    VB_SET_HELD_ITEM_CHANGE_SPEED,
 
     // #### `result`
     // ```c
@@ -2372,6 +2522,24 @@ typedef enum {
 
     // #### `result`
     // ```c
+    // false
+    // ```
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    VB_START_HORSE_BACKFLIP,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether the horse boosts (uses a carrot) when A is pressed.
+    // #### `args`
+    // - `*EnHorse`
+    VB_START_HORSE_BOOST,
+
+    // #### `result`
+    // ```c
     // !(this->stateFlags1 & PLAYER_STATE1_8000000) &&
     // (Player_GetMeleeWeaponHeld(this) != PLAYER_MELEEWEAPON_NONE) &&
     // Player_CanUpdateItems(this) &&
@@ -2380,6 +2548,16 @@ typedef enum {
     // #### `args`
     // - None
     VB_START_JUMPSLASH,
+
+    // #### `result`
+    // ```c
+    // false
+    // ```
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    // - `PlayerMeleeWeaponAnimation` (the attack about to start)
+    VB_START_RUNNING_SLASH,
 
     // #### `result`
     // ```c

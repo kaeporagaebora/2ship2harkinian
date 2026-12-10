@@ -636,6 +636,7 @@ void func_80123140(PlayState* play, Player* player) {
     REG(39) = bootRegs[8];
     R_DECELERATE_RATE = bootRegs[9];
     R_RUN_SPEED_LIMIT = bootRegs[10];
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT, true, player, currentBoots, &R_RUN_SPEED_LIMIT);
     REG(68) = bootRegs[11]; // gravity
     REG(69) = bootRegs[12];
     IREG(66) = bootRegs[13];
@@ -2175,14 +2176,17 @@ void Player_AdjustSingleLeg(PlayState* play, Player* player, SkelAnime* skelAnim
         return;
     }
 
-    sp74 = D_801C0910[player->transformation];
-    sp70 = D_801C0924[player->transformation];
-    sp7C = D_801C0938[player->transformation] - player->unk_AB8;
+    PlayerTransformation legForm = player->transformation;
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_LEG_FORM, true, player, &legForm);
+
+    sp74 = D_801C0910[legForm];
+    sp70 = D_801C0924[legForm];
+    sp7C = D_801C0938[legForm] - player->unk_AB8;
     Matrix_Push();
     Matrix_TranslateRotateZYX(pos, rot);
     Matrix_MultZero(&sp90);
-    Matrix_TranslateRotateZYX(&D_801C08C0[player->transformation], &skelAnime->jointTable[shinLimbIndex]);
-    Matrix_Translate(D_801C08FC[player->transformation], 0.0f, 0.0f, MTXMODE_APPLY);
+    Matrix_TranslateRotateZYX(&D_801C08C0[legForm], &skelAnime->jointTable[shinLimbIndex]);
+    Matrix_Translate(D_801C08FC[legForm], 0.0f, 0.0f, MTXMODE_APPLY);
     Matrix_MultZero(&sp84);
     Matrix_MultVecY(-300.0f, &footprintPos);
     Matrix_Pop();
@@ -2734,6 +2738,7 @@ s32 Player_OverrideLimbDrawGameplayDefault(PlayState* play, s32 limbIndex, Gfx**
             if (player->transformation == PLAYER_FORM_ZORA) {
                 Matrix_Scale((player->unk_B10[0] * 1) + 1.0f, 1.0f, 1.0f, MTXMODE_APPLY);
             }
+            GameInteractor_Should(VB_OVERRIDE_PLAYER_HAT_DL, true, player, play, dList, pos, rot);
         }
     }
 
@@ -2761,6 +2766,10 @@ s32 Player_OverrideLimbDrawGameplayFirstPerson(PlayState* play, s32 limbIndex, G
             }
         } else {
             *dList = NULL;
+        }
+
+        if (player->unk_AA5 == PLAYER_UNKAA5_3) {
+            GameInteractor_Should(VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL, true, player, limbIndex, dList);
         }
     }
 
@@ -3759,14 +3768,17 @@ s32 func_80128640(PlayState* play, Player* player, Gfx* dlist) {
         // Note this does not check for PLAYER_BOTTLE_NONE, which would produce an OoB access on sPlayerBottleColors.
         // Under normal circunstances it should not be a problem because of the previous
         // `player->leftHandType == PLAYER_MODELTYPE_LH_BOTTLE` check
-        if (bottle != PLAYER_BOTTLE_EMPTY) {
-            Color_RGB8* bottleColor = &sPlayerBottleColors[bottle];
+        // 2S2H [Enhancement] Lets a mod draw another bottle in Link's hand
+        if (GameInteractor_Should(VB_DRAW_PLAYER_HELD_BOTTLE, true, player, play, bottle)) {
+            if (bottle != PLAYER_BOTTLE_EMPTY) {
+                Color_RGB8* bottleColor = &sPlayerBottleColors[bottle];
 
-            gDPSetEnvColor(POLY_XLU_DISP++, bottleColor->r, bottleColor->g, bottleColor->b, 0);
-            gSPDisplayList(POLY_XLU_DISP++, gBottleContentsDL);
+                gDPSetEnvColor(POLY_XLU_DISP++, bottleColor->r, bottleColor->g, bottleColor->b, 0);
+                gSPDisplayList(POLY_XLU_DISP++, gBottleContentsDL);
+            }
+
+            gSPDisplayList(POLY_XLU_DISP++, gBottleGlassDL);
         }
-
-        gSPDisplayList(POLY_XLU_DISP++, gBottleGlassDL);
 
         Matrix_Pop();
 
@@ -3872,6 +3884,7 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                         D_801C0994->x = player->unk_B0C * 5000.0f;
                     } else {
                         D_801C0994->x = sMeleeWeaponLengths[Player_GetMeleeWeaponHeld(player)];
+                        GameInteractor_Should(VB_OVERRIDE_MELEE_WEAPON_LENGTH, true, player, &D_801C0994->x);
                     }
                     func_80126B8C(play, player);
                 }
@@ -3891,10 +3904,15 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                 // Unused
                 static s32 D_801C0DA4 = 0;
 
+                // 2S2H [Enhancement] Lets a mod draw another bowstring, anchored somewhere else on the bow
+                Gfx* bowStringDL = D_801C0D94;
+                Vec3f bowStringPos = D_801C0D98;
+                GameInteractor_Should(VB_OVERRIDE_PLAYER_BOW_STRING, true, player, &bowStringDL, &bowStringPos);
+
                 OPEN_DISPS(play->state.gfxCtx);
 
                 Matrix_Push();
-                Matrix_Translate(D_801C0D98.x, D_801C0D98.y, D_801C0D98.z, MTXMODE_APPLY);
+                Matrix_Translate(bowStringPos.x, bowStringPos.y, bowStringPos.z, MTXMODE_APPLY);
                 if ((player->stateFlags3 & PLAYER_STATE3_40) && (player->unk_B28 >= 0) && (player->unk_ACC < 0xB)) {
                     Vec3f sp20C;
                     f32 temp_fv0;
@@ -3916,7 +3934,7 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                 Matrix_Scale(1.0f, player->unk_B08, 1.0f, MTXMODE_APPLY);
 
                 MATRIX_FINALIZE_AND_LOAD(POLY_XLU_DISP++, play->state.gfxCtx);
-                gSPDisplayList(POLY_XLU_DISP++, D_801C0D94);
+                gSPDisplayList(POLY_XLU_DISP++, bowStringDL);
 
                 Matrix_Pop();
 

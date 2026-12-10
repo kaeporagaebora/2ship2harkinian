@@ -3838,6 +3838,9 @@ EquipSlot func_8082FDC4(void) {
  * Handles the high level item usage and changing process based on the B and C buttons.
  */
 void Player_ProcessItemButtons(Player* this, PlayState* play) {
+    if (!GameInteractor_Should(VB_PROCESS_ITEM_BUTTONS, true, this)) {
+        return;
+    }
     if (this->stateFlags1 & (PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_20000000)) {
         return;
     }
@@ -4034,6 +4037,8 @@ void Player_StartChangingHeldItem(Player* this, PlayState* play) {
     if (heldItemAction != PLAYER_IA_NONE) {
         frameSpeed *= 2.0f;
     }
+
+    GameInteractor_Should(VB_SET_HELD_ITEM_CHANGE_SPEED, true, this, heldItemAction, &frameSpeed);
 
     PlayerAnimation_Change(play, &this->skelAnimeUpper, anim, frameSpeed, startFrame, endFrame, ANIMMODE_ONCE, 0.0f);
 
@@ -4826,7 +4831,8 @@ bool Player_UpdateUpperBody(Player* this, PlayState* play) {
     }
 
     if (this->skelAnimeUpperBlendWeight != 0.0f) {
-        if ((Player_CheckForIdleAnim(this) == IDLE_ANIM_NONE) || (this->speedXZ != 0.0f)) {
+        if (GameInteractor_Should(VB_COPY_UPPER_BODY_LIMBS_ONLY,
+                                  (Player_CheckForIdleAnim(this) == IDLE_ANIM_NONE) || (this->speedXZ != 0.0f), this)) {
             AnimTaskQueue_AddCopyUsingMapInverted(play, this->skelAnime.limbCount, this->skelAnimeUpper.jointTable,
                                                   this->skelAnime.jointTable, sPlayerUpperBodyLimbCopyMap);
         }
@@ -4836,8 +4842,10 @@ bool Player_UpdateUpperBody(Player* this, PlayState* play) {
             AnimTaskQueue_AddInterp(play, this->skelAnime.limbCount, this->skelAnime.jointTable,
                                     this->skelAnimeUpper.jointTable, 1.0f - this->skelAnimeUpperBlendWeight);
         }
-    } else if ((Player_CheckForIdleAnim(this) == IDLE_ANIM_NONE) || (this->speedXZ != 0.0f) ||
-               (this->skelAnime.movementFlags & ANIM_FLAG_ENABLE_MOVEMENT)) {
+    } else if (GameInteractor_Should(VB_COPY_UPPER_BODY_LIMBS_ONLY,
+                                     (Player_CheckForIdleAnim(this) == IDLE_ANIM_NONE) || (this->speedXZ != 0.0f) ||
+                                         (this->skelAnime.movementFlags & ANIM_FLAG_ENABLE_MOVEMENT),
+                                     this)) {
         AnimTaskQueue_AddCopyUsingMap(play, this->skelAnime.limbCount, this->skelAnime.jointTable,
                                       this->skelAnimeUpper.jointTable, sPlayerUpperBodyLimbCopyMap);
     } else {
@@ -6838,17 +6846,20 @@ PlayerAnimationHeader* D_8085D124[] = {
  * PLAYER_DOORTYPE_PROXIMITY: EnDoor
  */
 void Player_Door_Knob(PlayState* play, Player* this, Actor* door) {
-    s32 temp = this->transformation - 1;
+    // 2S2H [Enhancement] Lets a mod open doors like another form
+    PlayerTransformation doorForm = this->transformation;
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_DOOR_FORM, true, this, &doorForm);
+    s32 temp = doorForm - 1;
     PlayerAnimationHeader* anim;
     f32 temp_fv0; // sp5C
     KnobDoorActor* knobDoor = (KnobDoorActor*)door;
 
-    knobDoor->animIndex = this->transformation;
+    knobDoor->animIndex = doorForm;
 
     if (this->doorDirection < 0) {
-        if (this->transformation == PLAYER_FORM_FIERCE_DEITY) {
+        if (doorForm == PLAYER_FORM_FIERCE_DEITY) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorA_free][this->modelAnimType];
-        } else if (this->transformation == PLAYER_FORM_HUMAN) {
+        } else if (doorForm == PLAYER_FORM_HUMAN) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorA][this->modelAnimType];
         } else {
             anim = D_8085D118[temp];
@@ -6856,9 +6867,9 @@ void Player_Door_Knob(PlayState* play, Player* this, Actor* door) {
     } else {
         knobDoor->animIndex += PLAYER_FORM_MAX;
 
-        if (this->transformation == PLAYER_FORM_FIERCE_DEITY) {
+        if (doorForm == PLAYER_FORM_FIERCE_DEITY) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorB_free][this->modelAnimType];
-        } else if (this->transformation == PLAYER_FORM_HUMAN) {
+        } else if (doorForm == PLAYER_FORM_HUMAN) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorB][this->modelAnimType];
         } else {
             anim = D_8085D124[temp];
@@ -11340,6 +11351,7 @@ void Player_Init(Actor* thisx, PlayState* play) {
     }
 
     this->ageProperties = &sPlayerAgeProperties[this->transformation];
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_AGE_PROPERTIES, true, this);
 
     this->itemAction = PLAYER_IA_NONE;
     this->heldItemAction = PLAYER_IA_NONE;
@@ -14090,6 +14102,10 @@ s32 Player_ActionHandler_7(Player* this, PlayState* play) {
     if (!func_8083A6C0(play, this)) {
         if (func_808396B8(play, this)) {
             PlayerMeleeWeaponAnimation meleeWeaponAnim = func_808335F4(this);
+
+            if (GameInteractor_Should(VB_START_RUNNING_SLASH, false, this, play, meleeWeaponAnim)) {
+                return true;
+            }
 
             func_80833864(play, this, meleeWeaponAnim);
             if ((meleeWeaponAnim >= PLAYER_MWA_SPIN_ATTACK_1H) ||
@@ -16998,6 +17014,10 @@ void Player_Action_52(Player* this, PlayState* play) {
 
     this->stateFlags2 |= PLAYER_STATE2_40;
 
+    if (GameInteractor_Should(VB_START_HORSE_BACKFLIP, false, this, play)) {
+        return;
+    }
+
     func_80847E2C(this, 1.0f, 10.0f);
     if (this->av2.actionVar2 == 0) {
         if (PlayerAnimation_Update(play, &this->skelAnime)) {
@@ -18037,7 +18057,9 @@ void Player_Action_65(Player* this, PlayState* play) {
             }
         }
     } else if (this->av2.actionVar2 == 0) {
-        if (this->transformation == PLAYER_FORM_HUMAN) {
+        // 2S2H [Enhancement] Lets a mod skip the sounds of child Link hopping into the chest
+        if ((this->transformation == PLAYER_FORM_HUMAN) &&
+            GameInteractor_Should(VB_PLAY_CHILD_CHEST_OPEN_SFX, true, this)) {
             Player_PlayAnimSfx(this, D_8085D73C);
         } else if (this->transformation == PLAYER_FORM_DEKU) {
             Player_PlayAnimSfx(this, D_8085D74C);
