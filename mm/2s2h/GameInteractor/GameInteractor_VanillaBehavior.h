@@ -630,6 +630,18 @@ typedef enum {
     // ```c
     // true
     // ```
+    // Whether the vanilla bottle (glass and contents) is drawn in human Link's hand. The matrix of the bottle is loaded
+    // on POLY_XLU_DISP already.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayState`
+    // - `PlayerBottle` (bottle)
+    VB_DRAW_PLAYER_HELD_BOTTLE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
     // #### `args`
     // - `*EnSlime`
     VB_DRAW_SLIME_BODY_ITEM,
@@ -1711,12 +1723,52 @@ typedef enum {
     VB_OVERRIDE_CHAR02_LIMB,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod change the length of the held sword's hitbox (`*length`).
+    // #### `args`
+    // - `*Player`
+    // - `*f32` (length)
+    VB_OVERRIDE_MELEE_WEAPON_LENGTH,
+
+    // #### `result`
     // ```c
     // false
     // ```
     // #### `args`
     // - `*OcarinaStaff` (the currently playing staff; state can be overridden to force a song)
     VB_OVERRIDE_OCARINA_STAFF_STATE,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace `player->ageProperties` (size, ledge heights, voice...)
+    // right after it is set for the player's current form.
+    // #### `args`
+    // - `*Player`
+    VB_OVERRIDE_PLAYER_AGE_PROPERTIES,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace the bowstring human Link draws (`*dList`) and where it is
+    // anchored on the bow, in the right hand's space (`*pos`). The string stretches from there to the left hand.
+    // #### `args`
+    // - `*Player`
+    // - `**Gfx` (dList)
+    // - `*Vec3f` (pos)
+    VB_OVERRIDE_PLAYER_BOW_STRING,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's animations are used to open a door with a
+    // handle (`*form`), for both the player and the door.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_DOOR_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod replace the display list of a limb drawn while aiming in first
+    // person (`*dList`, NULL hides the limb).
+    // #### `args`
+    // - `*Player`
+    // - `s32` (limbIndex)
+    // - `**Gfx` (dList)
+    VB_OVERRIDE_PLAYER_FIRST_PERSON_LIMB_DL,
 
     // #### `result`
     // ```c
@@ -1731,6 +1783,31 @@ typedef enum {
     // - `*Vec3f` (pos)
     // - `*Vec3s` (rot)
     VB_OVERRIDE_PLAYER_HAT_DL,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's height is used for the player (`*form`), by
+    // `Player_GetHeight` and the camera.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_HEIGHT_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's leg lengths are used to plant Link's feet on
+    // slopes (`*form`).
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_LEG_FORM,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod change the run speed limit set by the player's boots
+    // (`*speedLimit`, in hundredths). Indoor rooms still lower it to 500 afterwards.
+    // #### `args`
+    // - `*Player`
+    // - `PlayerBoots` (the boots in use)
+    // - `*s16` (speedLimit)
+    VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT,
 
     // #### `result`
     // ```c
@@ -1873,6 +1950,15 @@ typedef enum {
     // - `ItemId`
     // - `PlayerItemAction`
     VB_PLAY_BOTTLE_CATCH_TEXT,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // Whether human Link plays the sounds of hopping up to a big chest and back down while opening it.
+    // #### `args`
+    // - `*Player`
+    VB_PLAY_CHILD_CHEST_OPEN_SFX,
 
     // !Play_InCsMode(play) && (play->roomCtx.curRoom.num == 2)
     // ```
