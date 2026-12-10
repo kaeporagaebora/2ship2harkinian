@@ -2135,7 +2135,11 @@ s32 Camera_Normal1(Camera* camera) {
 
     if ((roData->interfaceFlags & NORMAL1_FLAG_7) && (rwData->unk_0A < 0)) {
         if (camera->focalActor == &GET_PLAYER(camera->play)->actor) {
-            switch (((Player*)camera->focalActor)->transformation) {
+            // 2S2H [Enhancement] Lets a mod give the player another form's height
+            PlayerTransformation heightForm = ((Player*)camera->focalActor)->transformation;
+            GameInteractor_Should(VB_OVERRIDE_PLAYER_HEIGHT_FORM, true, (Player*)camera->focalActor, &heightForm);
+
+            switch (heightForm) {
                 case PLAYER_FORM_HUMAN:
                     spD0 = 66.0f;
                     break;

@@ -81,6 +81,26 @@ void RegisterAdultLink() {
         }
     });
 
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_DOOR_FORM, {
+        Player* player = va_arg(args, Player*);
+        PlayerTransformation* form = va_arg(args, PlayerTransformation*);
+
+        // Fierce Deity opens doors with OoT's adult Link animation, and the door swings at adult height
+        if (IsAdultLink(player)) {
+            *form = PLAYER_FORM_FIERCE_DEITY;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_HEIGHT_FORM, {
+        Player* player = va_arg(args, Player*);
+        PlayerTransformation* form = va_arg(args, PlayerTransformation*);
+
+        // Zora Link is as tall as adult Link (68, the same height OoT gives adult Link), so the camera sits like his
+        if (IsAdultLink(player)) {
+            *form = PLAYER_FORM_ZORA;
+        }
+    });
+
     REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_RUN_SPEED_LIMIT, {
         Player* player = va_arg(args, Player*);
         PlayerBoots boots = (PlayerBoots)va_arg(args, int);

@@ -6846,17 +6846,20 @@ PlayerAnimationHeader* D_8085D124[] = {
  * PLAYER_DOORTYPE_PROXIMITY: EnDoor
  */
 void Player_Door_Knob(PlayState* play, Player* this, Actor* door) {
-    s32 temp = this->transformation - 1;
+    // 2S2H [Enhancement] Lets a mod open doors like another form
+    PlayerTransformation doorForm = this->transformation;
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_DOOR_FORM, true, this, &doorForm);
+    s32 temp = doorForm - 1;
     PlayerAnimationHeader* anim;
     f32 temp_fv0; // sp5C
     KnobDoorActor* knobDoor = (KnobDoorActor*)door;
 
-    knobDoor->animIndex = this->transformation;
+    knobDoor->animIndex = doorForm;
 
     if (this->doorDirection < 0) {
-        if (this->transformation == PLAYER_FORM_FIERCE_DEITY) {
+        if (doorForm == PLAYER_FORM_FIERCE_DEITY) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorA_free][this->modelAnimType];
-        } else if (this->transformation == PLAYER_FORM_HUMAN) {
+        } else if (doorForm == PLAYER_FORM_HUMAN) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorA][this->modelAnimType];
         } else {
             anim = D_8085D118[temp];
@@ -6864,9 +6867,9 @@ void Player_Door_Knob(PlayState* play, Player* this, Actor* door) {
     } else {
         knobDoor->animIndex += PLAYER_FORM_MAX;
 
-        if (this->transformation == PLAYER_FORM_FIERCE_DEITY) {
+        if (doorForm == PLAYER_FORM_FIERCE_DEITY) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorB_free][this->modelAnimType];
-        } else if (this->transformation == PLAYER_FORM_HUMAN) {
+        } else if (doorForm == PLAYER_FORM_HUMAN) {
             anim = D_8085BE84[PLAYER_ANIMGROUP_doorB][this->modelAnimType];
         } else {
             anim = D_8085D124[temp];

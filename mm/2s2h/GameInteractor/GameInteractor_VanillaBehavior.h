@@ -1733,6 +1733,14 @@ typedef enum {
     VB_OVERRIDE_PLAYER_AGE_PROPERTIES,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's animations are used to open a door with a
+    // handle (`*form`), for both the player and the door.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_DOOR_FORM,
+
+    // #### `result`
     // ```c
     // true
     // ```
@@ -1745,6 +1753,14 @@ typedef enum {
     // - `*Vec3f` (pos)
     // - `*Vec3s` (rot)
     VB_OVERRIDE_PLAYER_HAT_DL,
+
+    // #### `result`
+    // The result is ignored, the hook lets a mod choose which form's height is used for the player (`*form`), by
+    // `Player_GetHeight` and the camera.
+    // #### `args`
+    // - `*Player`
+    // - `*PlayerTransformation` (form)
+    VB_OVERRIDE_PLAYER_HEIGHT_FORM,
 
     // #### `result`
     // The result is ignored, the hook lets a mod choose which form's leg lengths are used to plant Link's feet on

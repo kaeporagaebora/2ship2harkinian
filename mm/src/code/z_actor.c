@@ -1509,7 +1509,11 @@ f32 Player_GetHeight(Player* player) {
         extraHeight = 0.0f;
     }
 
-    switch (player->transformation) {
+    // 2S2H [Enhancement] Lets a mod give the player another form's height (used by the camera)
+    PlayerTransformation heightForm = player->transformation;
+    GameInteractor_Should(VB_OVERRIDE_PLAYER_HEIGHT_FORM, true, player, &heightForm);
+
+    switch (heightForm) {
         default:
         case PLAYER_FORM_FIERCE_DEITY:
             return extraHeight + 124.0f;
