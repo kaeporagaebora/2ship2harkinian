@@ -3904,10 +3904,15 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                 // Unused
                 static s32 D_801C0DA4 = 0;
 
+                // 2S2H [Enhancement] Lets a mod draw another bowstring, anchored somewhere else on the bow
+                Gfx* bowStringDL = D_801C0D94;
+                Vec3f bowStringPos = D_801C0D98;
+                GameInteractor_Should(VB_OVERRIDE_PLAYER_BOW_STRING, true, player, &bowStringDL, &bowStringPos);
+
                 OPEN_DISPS(play->state.gfxCtx);
 
                 Matrix_Push();
-                Matrix_Translate(D_801C0D98.x, D_801C0D98.y, D_801C0D98.z, MTXMODE_APPLY);
+                Matrix_Translate(bowStringPos.x, bowStringPos.y, bowStringPos.z, MTXMODE_APPLY);
                 if ((player->stateFlags3 & PLAYER_STATE3_40) && (player->unk_B28 >= 0) && (player->unk_ACC < 0xB)) {
                     Vec3f sp20C;
                     f32 temp_fv0;
@@ -3929,7 +3934,7 @@ void Player_PostLimbDrawGameplay(PlayState* play, s32 limbIndex, Gfx** dList1, G
                 Matrix_Scale(1.0f, player->unk_B08, 1.0f, MTXMODE_APPLY);
 
                 MATRIX_FINALIZE_AND_LOAD(POLY_XLU_DISP++, play->state.gfxCtx);
-                gSPDisplayList(POLY_XLU_DISP++, D_801C0D94);
+                gSPDisplayList(POLY_XLU_DISP++, bowStringDL);
 
                 Matrix_Pop();
 

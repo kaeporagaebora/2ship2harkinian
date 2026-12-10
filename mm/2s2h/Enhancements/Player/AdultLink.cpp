@@ -35,6 +35,10 @@ ADULT_DL(gLinkAdultRightShoulderNearDL);
 ADULT_DL(gLinkAdultRightHandHoldingBowFirstPersonDL);
 ADULT_DL(gLinkAdultRightHandHoldingHookshotFarDL);
 ADULT_DL(gLinkAdultBottleDL);
+ADULT_DL(gLinkAdultBowStringDL);
+
+// Where OoT anchors adult Link's bowstring on the bow, in the right hand's space
+static const Vec3f kAdultBowStringPos = { 0.0f, -360.4f, 0.0f };
 
 static bool IsAdultLinkModel() {
     return ResourceGetIsCustomByName(gLinkHumanSkel) && ResourceGetIsCustomByName(ADULT_MODEL_MARKER);
@@ -155,6 +159,18 @@ void RegisterAdultLink() {
                 break;
             default:
                 break;
+        }
+    });
+
+    REGISTER_VB_SHOULD(VB_OVERRIDE_PLAYER_BOW_STRING, {
+        Player* player = va_arg(args, Player*);
+        Gfx** dList = va_arg(args, Gfx**);
+        Vec3f* pos = va_arg(args, Vec3f*);
+
+        // The adult bow is a different model, its string sits elsewhere
+        if (IsAdultLink(player)) {
+            *dList = (Gfx*)gLinkAdultBowStringDL;
+            *pos = kAdultBowStringPos;
         }
     });
 

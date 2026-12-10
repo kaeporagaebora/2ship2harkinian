@@ -1745,6 +1745,15 @@ typedef enum {
     VB_OVERRIDE_PLAYER_AGE_PROPERTIES,
 
     // #### `result`
+    // The result is ignored, the hook lets a mod replace the bowstring human Link draws (`*dList`) and where it is
+    // anchored on the bow, in the right hand's space (`*pos`). The string stretches from there to the left hand.
+    // #### `args`
+    // - `*Player`
+    // - `**Gfx` (dList)
+    // - `*Vec3f` (pos)
+    VB_OVERRIDE_PLAYER_BOW_STRING,
+
+    // #### `result`
     // The result is ignored, the hook lets a mod choose which form's animations are used to open a door with a
     // handle (`*form`), for both the player and the door.
     // #### `args`
